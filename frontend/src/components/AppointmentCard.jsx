@@ -88,7 +88,7 @@ export default function AppointmentCard({
       </div>
 
       {status === 'booked' && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '0.25rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'auto', paddingTop: '0.25rem' }}>
           <button
             type="button"
             className="btn btn-danger"

@@ -1826,7 +1826,7 @@ h6,
   padding: 1.45rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1rem;
   overflow: hidden;
   box-shadow: 0 2px 14px rgba(0, 84, 83, 0.04);
