@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const authGuard = require('../middleware/authGuard');
@@ -102,6 +103,26 @@ router.post(
 );
 
 /**
+ * GET /api/v1/appointments
+ * Doctor: lists all appointments sorted newest date first for clinic queue orchestration.
+ */
+router.get('/', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const appointments = await Appointment.find()
+      .sort({ date: -1, createdAt: -1 })
+      .populate('patientId', 'name email phone')
+      .populate('doctorId', 'name specialization');
+
+    return res.status(200).json({
+      success: true,
+      appointments,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+/**
  * GET /api/v1/appointments/my
  * Patient: lists logged-in patient's appointments sorted newest date first.
  */
@@ -177,7 +198,12 @@ router.patch(
   authorize('doctor'),
   async (req, res, next) => {
     try {
-      const appointment = await Appointment.findById(req.params.id);
+      const identifier = String(req.params.id || '').trim();
+      const appointment =
+        !mongoose.isValidObjectId(identifier) && /^MS\d+$/i.test(identifier)
+          ? await Appointment.findOne({ appointmentNo: identifier.toUpperCase() })
+          : await Appointment.findById(identifier);
+
       if (!appointment) {
         return res.status(404).json({
           success: false,
@@ -206,10 +232,9 @@ router.patch(
       appointment.status = nextStatus;
       await appointment.save();
 
-      const populated = await Appointment.findById(appointment._id).populate(
-        'doctorId',
-        'name specialization'
-      );
+      const populated = await Appointment.findById(appointment._id)
+        .populate('patientId', 'name email phone')
+        .populate('doctorId', 'name specialization');
 
       return res.status(200).json({
         success: true,

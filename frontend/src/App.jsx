@@ -1,19 +1,30 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import NavBar from './components/NavBar';
+import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
+import { useSmoothScroll } from './hooks/usePolpharmaMotion';
 
 const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
 
-export default function App() {
+function AppLayout() {
+  useSmoothScroll();
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
+
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <NavBar />
+    <div className="pb-app-shell">
+      <NavBar />
+      <main className="pb-app-main">
         <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route
@@ -37,7 +48,13 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Suspense
-                  fallback={<div className="loading-box">Loading doctor tools…</div>}
+                  fallback={
+                    <div className="pb-workspace">
+                      <div className="container">
+                        <div className="loading-box">Loading doctor tools…</div>
+                      </div>
+                    </div>
+                  }
                 >
                   <DoctorPanel />
                 </Suspense>
@@ -45,6 +62,17 @@ export default function App() {
             }
           />
         </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppLayout />
       </BrowserRouter>
     </AuthProvider>
   );

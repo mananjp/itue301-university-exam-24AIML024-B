@@ -1,9 +1,29 @@
 const STATUS_COLOUR_MAP = {
-  booked: { background: '#dbeafe', color: '#1d4ed8', border: '1px solid #93c5fd' },
-  'checked-in': { background: '#ccfbf1', color: '#0f766e', border: '1px solid #5eead4' },
-  'in-consultation': { background: '#ffedd5', color: '#c2410c', border: '1px solid #fdba74' },
-  completed: { background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' },
-  cancelled: { background: '#f3f4f6', color: '#4b5563', border: '1px solid #d1d5db' },
+  booked: {
+    background: '#dbeafe',
+    color: '#1d4ed8',
+    border: '1px solid #93c5fd',
+  },
+  'checked-in': {
+    background: '#ccfbf1',
+    color: '#005453',
+    border: '1px solid #5eead4',
+  },
+  'in-consultation': {
+    background: '#ffedd5',
+    color: '#c2410c',
+    border: '1px solid #fdba74',
+  },
+  completed: {
+    background: '#dcfce7',
+    color: '#15803d',
+    border: '1px solid #86efac',
+  },
+  cancelled: {
+    background: '#f3f4f6',
+    color: '#4b5563',
+    border: '1px solid #d1d5db',
+  },
 };
 
 function formatDateDDMMYYYY(rawDate) {
@@ -30,6 +50,8 @@ export default function AppointmentCard({
 
   return (
     <div className="appointment-card">
+      <div className="pb-card-diamond-deco" aria-hidden="true" />
+
       <div className="appointment-header">
         <span className="appointment-no">{appointmentNo}</span>
         <div className="badges">
@@ -42,24 +64,31 @@ export default function AppointmentCard({
 
       <div className="appointment-meta">
         <div>
-          <strong>Doctor:</strong> {doctorName}
+          <strong>Doctor</strong>
+          <span>{doctorName}</span>
         </div>
         <div>
-          <strong>Date:</strong> {formatDateDDMMYYYY(date)}
+          <strong>Date</strong>
+          <span>{formatDateDDMMYYYY(date)}</span>
         </div>
         <div>
-          <strong>Time Slot:</strong> {timeSlot}
+          <strong>Time Slot</strong>
+          <span>{timeSlot}</span>
         </div>
         <div>
-          <strong>Visit Type:</strong> {visitType}
+          <strong>Visit Type</strong>
+          <span style={{ textTransform: 'capitalize' }}>{visitType}</span>
         </div>
         <div>
-          <strong>Fee:</strong> ₹{fee}
+          <strong>Fee</strong>
+          <span style={{ color: 'var(--pb-deep-green)', fontWeight: 600 }}>
+            ₹{fee}
+          </span>
         </div>
       </div>
 
       {status === 'booked' && (
-        <div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '0.25rem' }}>
           <button
             type="button"
             className="btn btn-danger"
